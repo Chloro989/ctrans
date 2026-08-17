@@ -77,8 +77,8 @@ There is nothing to `pip install`.
 ## Install
 
 ```bash
-git clone <this repository>
-cd translator
+git clone https://github.com/Chloro989/ctrans.git
+cd ctrans
 python -m venv .venv
 ```
 
@@ -306,4 +306,4 @@ Known limits:
 
 ## License
 
-Not yet chosen. Until one is added, all rights are reserved.
+[MIT](LICENSE).
