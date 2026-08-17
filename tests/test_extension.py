@@ -178,6 +178,43 @@ class TestContextMenu(unittest.TestCase):
         self.assertIn('contexts: ["selection"]', source)
 
 
+class TestIcons(unittest.TestCase):
+    """ストアはアイコンが無いと受け付けない。参照と実体がずれないよう留める。"""
+
+    #: Chrome は 16/32/48/128、Firefox は 48/96 を使う
+    REQUIRED = (16, 32, 48, 96, 128)
+
+    def test_every_declared_icon_exists(self):
+        manifest = json.loads(read("manifest.json"))
+        for group in ("icons", "action"):
+            declared = manifest["icons"] if group == "icons" \
+                else manifest["action"]["default_icon"]
+            for size, path in declared.items():
+                with self.subTest(group=group, size=size):
+                    self.assertTrue((EXTENSION / path).exists(), path)
+
+    def test_the_sizes_the_stores_ask_for_are_present(self):
+        manifest = json.loads(read("manifest.json"))
+        for size in self.REQUIRED:
+            with self.subTest(size=size):
+                self.assertIn(str(size), manifest["icons"])
+
+    def test_the_files_are_real_pngs_of_the_right_size(self):
+        import struct
+
+        manifest = json.loads(read("manifest.json"))
+        for size, path in manifest["icons"].items():
+            with self.subTest(size=size):
+                raw = (EXTENSION / path).read_bytes()
+                self.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n", "PNG ではない")
+                width, height = struct.unpack(">II", raw[16:24])
+                self.assertEqual((width, height), (int(size), int(size)))
+
+    def test_they_can_be_regenerated(self):
+        """図柄を変えたくなったときのために、作り方を残してある。"""
+        self.assertTrue((EXTENSION.parent / "tools" / "make_icons.py").exists())
+
+
 class TestFirefox(unittest.TestCase):
     """Chrome と Firefox で振る舞いが違うところ。
 
