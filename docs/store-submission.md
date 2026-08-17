@@ -157,3 +157,18 @@ silently omitted from a release or silently shipped in one.
 - [ ] Firefox: AMO is free; a temporary add-on ID differs from the signed one, so re-pair
       after installing the signed build
 - [ ] Verify the extension works from a clean profile with the service running
+
+## Fixing screenshot dimensions
+
+Chrome accepts **1280×800 or 640×400 only**, exactly. Whatever the capture came out as:
+
+```bash
+python tools/fit_screenshots.py path/to/shots
+```
+
+Writes `dist/screenshots/`. The aspect ratio is preserved and the remainder is padded —
+stretching a screenshot of text non-proportionally makes it unreadable. Images that already
+fit are not enlarged, because upscaled text is always blurry.
+
+The pad color is taken from the four corners so the seam is invisible; override with
+`--bg white`, `--bg black` or `--bg RRGGBB`. Use `--size 640x400` for the smaller format.
