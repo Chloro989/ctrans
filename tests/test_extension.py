@@ -310,6 +310,25 @@ class TestFirefox(unittest.TestCase):
         self.assertIn("id", gecko)
         self.assertIn("strict_min_version", gecko)
 
+    def test_data_collection_is_declared(self):
+        """AMO は新しい拡張機能にこの申告を要求する。無いと検証で落ちる。
+
+        ctrans は端末の外へ何も出さないので "none"。
+        もし将来 telemetry のような物を足したら、ここも変えなければならない。
+        """
+        gecko = json.loads(read("manifest.json"))["browser_specific_settings"]["gecko"]
+        self.assertEqual(gecko["data_collection_permissions"], {"required": ["none"]})
+
+    def test_nothing_in_the_extension_talks_to_a_remote_host(self):
+        """"none" と申告した以上、外へ出る先が無いことを見張る。"""
+        manifest = json.loads(read("manifest.json"))
+        for host in manifest["host_permissions"]:
+            self.assertTrue(host.startswith("http://127.0.0.1"), host)
+        for name in ("background.js", "content.js", "popup.js", "options.js", "theme.js"):
+            with self.subTest(script=name):
+                source = code_only(read(name))
+                self.assertNotIn("https://", source)
+
     def test_background_is_declared_for_both_engines(self):
         """Chrome は service_worker、Firefox は scripts しか見ない。両方書く。"""
         background = json.loads(read("manifest.json"))["background"]
