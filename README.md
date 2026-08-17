@@ -304,6 +304,12 @@ Known limits:
 - **Firefox support is written but not verified** on a real browser.
 - Only the paragraph structure of a page survives; layout and inline formatting do not.
 
+## Privacy
+
+The extension sends the text you ask it to translate to `127.0.0.1` and nowhere else. It has
+no permission to reach any other address. Nothing is collected, and the developer runs no
+servers. See [docs/privacy.md](docs/privacy.md).
+
 ## License
 
 [MIT](LICENSE).

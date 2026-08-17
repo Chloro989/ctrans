@@ -215,6 +215,47 @@ class TestIcons(unittest.TestCase):
         self.assertTrue((EXTENSION.parent / "tools" / "make_icons.py").exists())
 
 
+class TestStoreReadiness(unittest.TestCase):
+    """ストアに出せる状態を保つ。
+
+    権限を足したのに説明を書き忘れる、というのが一番起きやすい。
+    書き忘れたまま申請すると差し戻される。
+    """
+
+    def _submission(self):
+        return (EXTENSION.parent / "docs" / "store-submission.md").read_text(encoding="utf-8")
+
+    def test_every_permission_has_a_written_justification(self):
+        manifest = json.loads(read("manifest.json"))
+        notes = self._submission()
+        for permission in manifest["permissions"]:
+            with self.subTest(permission=permission):
+                self.assertIn(f"`{permission}`", notes,
+                              f"{permission} の用途説明が docs/store-submission.md にありません")
+
+    def test_the_host_permission_is_justified(self):
+        manifest = json.loads(read("manifest.json"))
+        notes = self._submission()
+        for host in manifest["host_permissions"]:
+            with self.subTest(host=host):
+                self.assertIn(host, notes)
+
+    def test_the_privacy_policy_lists_the_same_permissions(self):
+        manifest = json.loads(read("manifest.json"))
+        policy = (EXTENSION.parent / "docs" / "privacy.md").read_text(encoding="utf-8")
+        for permission in manifest["permissions"]:
+            with self.subTest(permission=permission):
+                self.assertIn(f"`{permission}`", policy)
+
+    def test_the_version_is_a_plain_three_part_number(self):
+        version = json.loads(read("manifest.json"))["version"]
+        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
+
+    def test_the_readme_points_at_the_privacy_policy(self):
+        readme = (EXTENSION.parent / "README.md").read_text(encoding="utf-8")
+        self.assertIn("docs/privacy.md", readme)
+
+
 class TestFirefox(unittest.TestCase):
     """Chrome と Firefox で振る舞いが違うところ。
 
