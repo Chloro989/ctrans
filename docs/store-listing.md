@@ -168,6 +168,119 @@ user's own machine only, which is not collection by the developer.
 
 ---
 
+## Chrome — the privacy form
+
+Every field caps at 1,000 characters. All of these are well under.
+
+### Single purpose
+
+```
+ctrans translates or summarizes the web page — or the part of it the user selected — that the
+user explicitly asks about, using a language model running on the user's own computer.
+
+That is its only function. It does not modify pages, inject content, alter search results,
+show advertising, or act on any page the user has not invoked it on. There is no remote server
+component: the extension sends the text to a service the user runs at 127.0.0.1 and displays
+what comes back.
+```
+
+### Why activeTab is needed
+
+```
+To translate a page, the extension must read its text. activeTab grants access to a single tab
+at the moment the user invokes the extension — by clicking the toolbar icon or choosing a
+ctrans entry from the right-click menu — and at no other time.
+
+The extension declares no content_scripts, so it is never injected into pages the user has not
+acted on. It reads only text nodes that are actually visible on the page; it does not read
+form values, cookies, or storage.
+```
+
+### Why scripting is needed
+
+```
+The extension has no persistent content script, so it uses scripting.executeScript to inject
+two things into the tab the user invoked it on: the routine that extracts the visible text, and
+the panel that displays the result. Both are files inside the package; no code is fetched at
+runtime.
+
+This happens only after the user clicks the toolbar icon or a context-menu entry. Using
+scripting this way, instead of declaring a content script, is what keeps the extension out of
+every other page the user visits.
+```
+
+### Why storage is needed
+
+```
+storage.local holds the user's settings so they persist between sessions: the address of their
+local ctrans service, the access token that service issued, the preferred output language, the
+summary length, and the result panel's size, font size and color scheme.
+
+No page content and no translation results are stored — a result is displayed and then
+discarded. Nothing is synchronized; storage.sync is not used.
+```
+
+### Why contextMenus is needed
+
+```
+Adds three entries to the right-click menu: translate the selection, translate the page,
+summarize the page. This is the primary way users invoke the extension; without it, every
+action requires opening the toolbar popup first. The selection entry appears only when text is
+selected.
+```
+
+### Why the host permission is needed
+
+```
+The extension sends the extracted text to the ctrans service the user runs on their own
+computer, and reads the translation back. The single declared pattern is
+http://127.0.0.1:8765/* — the loopback address, which is the user's own machine.
+
+This grants no access to any remote server, and the extension declares no host permission for
+any website. Its settings page rejects any address whose host is not 127.0.0.1, so the user
+cannot be talked into pointing it at a remote endpoint either.
+
+The extension cannot function without this permission: the translation is performed by the
+local service, not by the extension itself.
+```
+
+### Remote code
+
+**No.** Answer「いいえ、リモートコードを使用していません」.
+
+Every script is in the package. There are no external `<script>` sources, no remote modules,
+no `eval()`, and no `new Function()`. A test in `tests/test_extension.py` fails the build if
+`eval(`, `innerHTML`, `document.write` or an `https://` destination appears in any extension
+script, so this answer stays true.
+
+### Data use — which boxes to tick
+
+Tick **ウェブサイトのコンテンツ (Website content)**. Leave the other nine unticked.
+
+The extension reads the text of the page the user asks about, and transmits it — to
+`127.0.0.1`, the user's own machine, and nowhere else. Google's definition of handling user
+data covers transmission, and it does not carve out loopback destinations in so many words.
+Over-disclosing costs nothing; under-disclosing is a policy violation. The privacy policy
+explains where the text actually goes.
+
+Do **not** tick: personally identifying information, health, financial, authentication,
+personal communications, location, web history, user activity.
+
+Then tick all three certifications at the bottom — each is true:
+
+- not selling or transferring user data to third parties beyond approved uses (nothing is
+  transferred at all)
+- not using or transferring user data for purposes unrelated to the single purpose
+- not using or transferring user data to determine creditworthiness or for lending
+
+> **Note the difference from AMO.** Firefox's `data_collection_permissions` is declared as
+> `none`, because Mozilla's framing is about data leaving the device to the developer or a
+> third party, and nothing here does. Chrome's form asks a broader question about handling.
+> The two answers describe the same behavior under two different definitions; if a reviewer
+> ever asks, that is the explanation.
+
+---
+
 ## Categories and tags
 
 | | |
