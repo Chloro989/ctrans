@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>ctrans の設定</title>
+  <style>
+    /* 色は theme.js が差す data-theme で切り替える */
+    :root { --bg: #ffffff; --fg: #111111; --muted: #666666; --line: #cccccc;
+            --field: #ffffff; --chip: #f2f2f2; --ok: #067306; --bad: #cc3333; }
+    :root[data-theme="dark"] { --bg: #1c1c1c; --fg: #e9e9e9; --muted: #a2a2a2;
+                               --line: #4a4a4a; --field: #2a2a2a; --chip: #333333;
+                               --ok: #7ddc7d; --bad: #ff8a8a; }
+
+    body { font: 14px/1.8 system-ui, sans-serif; max-width: 620px; margin: 24px auto;
+           padding: 0 16px; background: var(--bg); color: var(--fg); }
+    h1 { font-size: 18px; }
+    h2 { font-size: 15px; margin-top: 28px; }
+    label { display: block; margin: 16px 0 4px; font-weight: 600; }
+    input, select { width: 100%; font: inherit; padding: 6px; box-sizing: border-box;
+                    background: var(--field); color: var(--fg);
+                    border: 1px solid var(--line); border-radius: 4px; }
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
+    .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    button { margin-top: 18px; margin-right: 8px; padding: 8px 18px; font: inherit;
+             cursor: pointer; background: var(--chip); color: var(--fg);
+             border: 1px solid var(--line); border-radius: 4px; }
+    button:hover { border-color: var(--fg); }
+    .status { margin-top: 12px; min-height: 1.6em; }
+    .ok { color: var(--ok); }
+    .ng { color: var(--bad); }
+    code { background: var(--chip); padding: 1px 5px; border-radius: 3px; }
+    .origin { background: var(--chip); padding: 8px 10px; border-radius: 4px;
+              word-break: break-all; font-family: ui-monospace, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>ctrans の設定</h1>
+
+  <label for="url">サービスの URL</label>
+  <input id="url" type="text" spellcheck="false">
+  <div class="hint">
+    <code>python -m ctrans gui</code> か <code>ctrans serve</code> が待っている先。
+    127.0.0.1 以外は使えません。ポートを変えたときは
+    <code>manifest.json</code> の <code>host_permissions</code> も直す必要があります。
+  </div>
+
+  <div id="permissionRow" hidden>
+    <div class="hint" style="margin-top:10px">
+      この拡張機能は、まだ上の宛先へ接続する許可を持っていません。
+      Firefox では、この許可を利用者が明示的に与える必要があります。
+    </div>
+    <button id="grant">接続を許可する</button>
+    <div class="status" id="grantStatus"></div>
+  </div>
+
+  <label for="token">token</label>
+  <input id="token" type="password" spellcheck="false" autocomplete="off">
+  <div class="hint">
+    ふつうは手で入れる必要はありません。ctrans の画面で「拡張機能を追加」を押してから、
+    下の「ペアリング」を押してください。token と Origin の受け渡しが自動で済みます。
+  </div>
+  <button id="pair">ペアリング</button>
+  <div class="status" id="pairStatus"></div>
+
+  <label for="length">要約の長さ</label>
+  <select id="length">
+    <option value="short">短く（2〜3文）</option>
+    <option value="medium">ふつう（5文ほど）</option>
+    <option value="long">長め（話題ごとに1段落）</option>
+  </select>
+  <div class="hint">
+    訳し先の言語は、この拡張機能のアイコンを押したところで選びます。
+    「自動」を選んだときの行き先は ctrans の画面（母語の設定）で決まります。
+  </div>
+
+  <h2>見た目</h2>
+
+  <label for="theme">配色</label>
+  <select id="theme">
+    <option value="auto">自動（OS の設定に合わせる）</option>
+    <option value="light">明るい</option>
+    <option value="dark">暗い</option>
+  </select>
+  <div class="hint">結果を出す枠と、この設定画面の両方に効きます。</div>
+
+  <label>結果を出す枠の大きさ</label>
+  <div class="row">
+    <div>
+      <label for="panelWidth" style="font-weight:normal">幅（px）</label>
+      <input id="panelWidth" type="number" min="220" max="2000" step="10">
+    </div>
+    <div>
+      <label for="panelHeight" style="font-weight:normal">高さ（px）</label>
+      <input id="panelHeight" type="number" min="120" max="2000" step="10">
+    </div>
+    <div>
+      <label for="panelFontSize" style="font-weight:normal">文字（px）</label>
+      <input id="panelFontSize" type="number" min="10" max="32" step="1">
+    </div>
+  </div>
+  <div class="hint">
+    枠は右下のつまみでも大きさを変えられます。変えた寸法はここに反映されます。
+    見出しをつかむと動かせます。
+  </div>
+
+  <button id="save">保存</button>
+  <button id="test">疎通を試す</button>
+  <div class="status" id="status"></div>
+
+  <h2>この拡張機能の Origin</h2>
+  <p class="hint">
+    ペアリングを使わずに手で登録するときは、次の一行を ctrans 側の許可リストに入れてください。
+  </p>
+  <div class="origin" id="origin"></div>
+
+  <script src="theme.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

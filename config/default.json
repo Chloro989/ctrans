@@ -1,0 +1,21 @@
+{
+  "endpoint": "http://localhost:1234/v1",
+  "api_key": "",
+  "model": "",
+  "connect_timeout_s": 5.0,
+  "read_timeout_s": 180.0,
+  "temperature": 0.2,
+  "max_input_chars": 12000,
+  "normalize": {
+    "nfkc": true,
+    "strip_variation_selectors": true,
+    "mixed_script_fold": true
+  },
+  "log_body": false,
+  "serve": {
+    "port": 8765,
+    "token": "",
+    "allowed_origins": [],
+    "max_request_bytes": 2000000
+  }
+}

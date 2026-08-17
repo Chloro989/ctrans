@@ -1,0 +1,10 @@
+# マシン固有の設定（エンドポイント・モデル名は機械ごとに変わる）
+config/local.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Claude Code のマシン固有設定
+.claude/settings.local.json

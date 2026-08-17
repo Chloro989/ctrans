@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "ctrans",
+  "version": "0.1.0",
+  "description": "ローカル LLM で翻訳・要約する。ページ本文は 127.0.0.1 の ctrans serve にだけ送る。",
+
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
+
+  "host_permissions": ["http://127.0.0.1:8765/*"],
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ctrans"
+  },
+
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ctrans@localhost",
+      "strict_min_version": "115.0"
+    }
+  }
+}

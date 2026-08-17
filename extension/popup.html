@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>ctrans</title>
+  <style>
+    /* 色は theme.js が差す data-theme で切り替える */
+    :root { --bg: #ffffff; --fg: #111111; --muted: #666666;
+            --line: #cccccc; --hover: #00000012; --bad: #cc3333; }
+    :root[data-theme="dark"] { --bg: #1f1f1f; --fg: #e9e9e9; --muted: #a2a2a2;
+                               --line: #4a4a4a; --hover: #ffffff18; --bad: #ff8a8a; }
+
+    body { font: 13px/1.6 system-ui, sans-serif; width: 250px; margin: 0; padding: 12px;
+           background: var(--bg); color: var(--fg); }
+    h1 { font-size: 13px; margin: 0 0 10px; }
+    button { display: block; width: 100%; margin-bottom: 6px; padding: 8px;
+             font: inherit; cursor: pointer; border: 1px solid var(--line);
+             border-radius: 5px; background: transparent; color: inherit; }
+    button:hover { background: var(--hover); }
+    label { display: block; margin: 10px 0 4px; color: var(--muted); font-size: 12px; }
+    select { width: 100%; font: inherit; padding: 5px;
+             background: var(--bg); color: var(--fg); border: 1px solid var(--line); }
+    .status { margin-top: 10px; min-height: 2.6em; color: var(--bad); font-size: 12px; }
+    .link { margin-top: 8px; font-size: 12px; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <h1>ctrans</h1>
+
+  <label for="to">この言語に訳す</label>
+  <!--
+    選択肢は ctrans/prompts.py の LANGUAGE_NAMES と一致していること。
+    tests/test_extension.py が両者を突き合わせているので、片方だけ増やすと試験が落ちる。
+  -->
+  <select id="to">
+    <option value="auto">自動</option>
+    <option value="ja">日本語</option>
+    <option value="en">英語</option>
+    <option value="zh">中国語（簡体）</option>
+    <option value="zh-Hant">中国語（繁体）</option>
+    <option value="ko">韓国語</option>
+    <option value="ru">ロシア語</option>
+    <option value="es">スペイン語</option>
+  </select>
+
+  <label>操作</label>
+  <button id="translate-page">ページ全体を翻訳</button>
+  <button id="translate-selection">選択範囲を翻訳</button>
+  <button id="summarize-page">ページを要約</button>
+
+  <div class="status" id="status"></div>
+  <div class="link"><a href="#" id="options">設定を開く</a></div>
+
+  <script src="theme.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
