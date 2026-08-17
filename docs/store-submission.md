@@ -135,10 +135,24 @@ before capturing shot 4.
 
 ---
 
+## Building the upload
+
+```bash
+python tools/make_package.py
+```
+
+Writes `dist/ctrans-extension-<version>.zip`. **`manifest.json` ends up at the root of the
+archive**, which is what both stores require — zipping the `extension/` folder itself produces
+`extension/manifest.json` and gets rejected.
+
+Development files are left out: `extension/README.md` and `extension/test/`. The script stops
+if it finds a file it has not been told to include or exclude, so a new file cannot be
+silently omitted from a release or silently shipped in one.
+
 ## Before uploading
 
 - [ ] `manifest.json` version bumped (each upload needs a higher one)
-- [ ] Zip the `extension/` directory only — not the repository root
+- [ ] `python tools/make_package.py` run after the bump
 - [ ] Chrome: one-time US$5 developer registration
 - [ ] Firefox: AMO is free; a temporary add-on ID differs from the signed one, so re-pair
       after installing the signed build

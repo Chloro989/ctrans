@@ -1,6 +1,9 @@
 # マシン固有の設定（エンドポイント・モデル名は機械ごとに変わる）
 config/local.json
 
+# ストアに上げる zip（tools/make_package.py で作り直せる）
+dist/
+
 # Python
 __pycache__/
 *.pyc

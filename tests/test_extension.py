@@ -256,6 +256,48 @@ class TestStoreReadiness(unittest.TestCase):
         self.assertIn("docs/privacy.md", readme)
 
 
+class TestPackaging(unittest.TestCase):
+    """ストアに上げる zip の中身。
+
+    ファイルを足したのに同梱し忘れる、あるいは開発用の物が混ざる、
+    のどちらも起こさないための見張り。
+    """
+
+    def _packager(self):
+        sys.path.insert(0, str(EXTENSION.parent / "tools"))
+        import make_package
+
+        return make_package
+
+    def test_every_file_is_either_included_or_excluded(self):
+        """決めていないファイルがあれば、パッケージ作成は止まるべき。"""
+        packager = self._packager()
+        included, excluded = packager.collect()      # 例外が出ないこと
+        self.assertTrue(included)
+        self.assertTrue(
+            set(p.as_posix() for p in included).isdisjoint(
+                p.as_posix() for p in excluded))
+
+    def test_everything_the_manifest_references_is_included(self):
+        packager = self._packager()
+        included, _ = packager.collect()
+        version = packager.check_manifest_references(included)
+        self.assertEqual(version, json.loads(read("manifest.json"))["version"])
+
+    def test_the_manifest_lands_at_the_archive_root(self):
+        """extension/ ごと圧縮すると弾かれる。相対の起点が正しいこと。"""
+        packager = self._packager()
+        included, _ = packager.collect()
+        self.assertIn("manifest.json", [p.as_posix() for p in included])
+
+    def test_development_files_are_left_out(self):
+        packager = self._packager()
+        _, excluded = packager.collect()
+        names = [p.as_posix() for p in excluded]
+        self.assertIn("README.md", names)
+        self.assertIn("test/hidden.html", names)
+
+
 class TestFirefox(unittest.TestCase):
     """Chrome と Firefox で振る舞いが違うところ。
 
